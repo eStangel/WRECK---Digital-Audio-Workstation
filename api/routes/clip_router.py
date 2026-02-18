@@ -1,0 +1,81 @@
+from fastapi import APIRouter, HTTPException, Depends
+from sqlalchemy.orm import Session
+from typing_extensions import Annotated
+
+from api.routes.project_router import require_project
+from api.routes.track_router import require_track
+from api.dependencies import get_project_repo, get_track_repo, get_clip_repo
+from repositories import ProjectRepo, TrackRepo, ClipRepo
+from db import models, get_session
+from services import delete_recording
+
+SessionDep = Annotated[Session, Depends(get_session)]
+ProjectRepoDep = Annotated[ProjectRepo, Depends(get_project_repo)]
+TrackRepoDep = Annotated[TrackRepo, Depends(get_track_repo)]
+ClipRepoDep = Annotated[ClipRepo, Depends(get_clip_repo)]
+router = APIRouter()
+
+
+@router.post("/projects/id/{project_id}/tracks/id/{track_id}/clips", tags=["Clips"])
+def create_new_clip(
+        project_id: int, track_id: int, session: SessionDep,
+        projects: ProjectRepoDep, tracks: TrackRepoDep, clips: ClipRepoDep):
+
+    project = require_project(
+        projects.get_project_by_id(project_id, session)
+    )
+    track = require_track(
+        tracks.get_track_by_id(track_id, session)
+    )
+
+    if track.project_id == project.id:
+        clips.create_recording(project, track, session)
+    else:
+        raise HTTPException(status_code=404, detail="Project/Track combination is invalid")
+
+
+@router.get("/tracks/id/{track_id}/clips", tags=["Clips"])
+def get_clips_from_track(track_id: int, session: SessionDep, clips: ClipRepoDep):
+    track_clips = clips.get_clips_from_track(track_id, session)
+    if track_clips is None:
+        raise HTTPException(status_code=404, detail="Clips not found")
+    return track_clips
+
+
+@router.get("/clips/id/{clip_id}", tags=["Clips"])
+def get_clip_by_id(clip_id: int ,session: SessionDep, clips: ClipRepoDep):
+    clip = require_clip(
+        clips.get_clip_by_id(clip_id, session)
+    )
+    return clip
+
+
+@router.delete("/projects/id/{project_id}/tracks/{track_id}/clips/id/{clip_id}", tags=["Clips"])
+def delete_clip(project_id: int, track_id: int, clip_id: int, session: SessionDep,
+        projects: ProjectRepoDep, tracks: TrackRepoDep, clips: ClipRepoDep):
+
+    project = require_project(
+        projects.get_project_by_id(project_id, session)
+    )
+    track = require_track(
+        tracks.get_track_by_id(track_id, session)
+    )
+    clip = require_clip(
+        clips.get_clip_by_id(clip_id, session)
+    )
+
+    if track.project_id == project.id:
+        if clip.track_id == track.id:
+            delete_recording(project.name, track.name, clip.created_at)
+            clips.delete_clip(project, track, clip, session)
+
+        else:
+            raise HTTPException(status_code=404, detail="Track/Clip combination is invalid")
+    else:
+        raise HTTPException(status_code=404, detail="Project/Track combination is invalid")
+
+
+def require_clip(clip: models.Clip | None) -> models.Clip:
+    if clip is None:
+        raise HTTPException(status_code=404, detail="Clip not found")
+    return clip

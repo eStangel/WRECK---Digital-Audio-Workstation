@@ -35,7 +35,6 @@ class Tracks(TrackRepo):
         project.updated_at = datetime.now()
         session.commit()
 
-
     def delete_track(self, track: Track, session: Session) -> None:
         session.delete(track)
         session.commit()

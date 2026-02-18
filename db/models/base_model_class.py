@@ -6,5 +6,5 @@ class Base(SQLModel):
     __abstract__ = True
 
     model_config = {
-        "ignored_types": (RelationshipProperty,),
+        "ignored_types": (RelationshipProperty,)
     }

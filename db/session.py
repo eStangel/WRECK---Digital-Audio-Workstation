@@ -1,7 +1,7 @@
 import os
 from dotenv import load_dotenv
 from sqlmodel import create_engine, Session, SQLModel
-from .models import Project, Track, Clip
+from db.models import Project, Track, Clip, User
 
 load_dotenv()
 

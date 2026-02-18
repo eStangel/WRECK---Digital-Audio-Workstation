@@ -1,6 +1,13 @@
+pydantic
+typing-extensions
 sqlmodel
 SQLAlchemy
 python-dotenv
 fastapi
 uvicorn
 psycopg2-binary
+sounddevice
+soundfile
+python-multipart
+pyjwt
+pwdlib[argon2]
