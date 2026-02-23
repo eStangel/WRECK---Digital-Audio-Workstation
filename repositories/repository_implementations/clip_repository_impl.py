@@ -3,8 +3,8 @@ from datetime import datetime
 
 from db.models import Project, Track, Clip
 from repositories.interfaces import ClipRepo
-from recorder import test_recording
-from services import get_track_folder
+from audio_engine import test_recording, AudioPlaybackEngine
+from services import get_track_folder, get_clip_file
 
 
 class Clips(ClipRepo):
@@ -15,7 +15,7 @@ class Clips(ClipRepo):
         clip.track_id = track.id
         clip.created_at = datetime.now()
         session.add(clip)
-        test_recording(track_folder, clip.created_at, duration=3, samplerate=44100)
+        test_recording(track_folder, clip.created_at, duration=12, samplerate=44100)
         track.updated_at = clip.created_at
         project.updated_at = clip.created_at
         session.commit()

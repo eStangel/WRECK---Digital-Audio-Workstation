@@ -1,5 +1,5 @@
 from .routes import project_router, track_router, clip_router
-from .dependencies import get_project_repo, get_track_repo, get_clip_repo
+from .dependencies import get_project_repo, get_track_repo, get_clip_repo, get_playback_controller
 
 __all__ = [
     "project_router",
@@ -8,4 +8,5 @@ __all__ = [
     "get_project_repo",
     "get_track_repo",
     "get_clip_repo",
+    "get_playback_controller",
 ]

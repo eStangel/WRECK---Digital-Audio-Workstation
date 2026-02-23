@@ -84,3 +84,6 @@ You can also ```DELETE``` a clip, track or project.
 
 Warning: Deleting a track removes all clips in its folder.
 Deleting a project removes all associated tracks and their clips.
+
+Play a recorded clip via the```POST /projects/id/{project_id}/tracks/id/{track_id}/clips/id/{clip_id}```
+endpoint. Stop it before it finishes via ```POST /clips/stop```.

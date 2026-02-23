@@ -78,6 +78,13 @@ def get_track_folder(project_name: str, track_name: str, base_dir=BASE_DIR) -> P
         raise FileNotFoundError(f"'{track_dir}' does not exist")
 
 
+def get_clip_file(project_name: str, track_name: str, clip: models.Clip) -> Path:
+    track_dir: Path = get_track_folder(project_name, track_name)
+    filename = clip.created_at.strftime("%Y%m%d_%H%M%S_%f")
+    clip_file = track_dir / f"{filename}.wav"
+    return clip_file
+
+
 def delete_project_folder(project_name: str, base_dir=BASE_DIR) -> None:
     project_dir: Path = base_dir / project_name
     if project_dir.exists():
@@ -106,10 +113,7 @@ def delete_recording(
         project_name: str, track_name: str, clip: models.Clip
 ) -> None:
 
-    track_dir: Path = get_track_folder(project_name, track_name)
-
-    filename = clip.created_at.strftime("%Y%m%d_%H%M%S_%f")
-    clip_file: Path = track_dir / f"{filename}.wav"
+    clip_file = get_clip_file(project_name, track_name, clip)
     if clip_file.exists():
         clip_file.unlink()
     else:
