@@ -132,6 +132,11 @@ class AudioPlaybackEngine:
         # Wait for callback to signal completion at end of file
         self.finished_event.wait()
 
+        # If playback finishes at end of file, the cleanup is still triggered
+        # to ensure a second playback to work
+        if self.is_playing:
+            self.stop()
+
 
     def stop(self):
         """Called by API router. Stops playback."""
