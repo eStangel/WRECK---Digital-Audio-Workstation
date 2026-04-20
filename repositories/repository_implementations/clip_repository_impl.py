@@ -2,23 +2,27 @@ from sqlalchemy.orm import Session
 from datetime import datetime
 
 from db.models import Project, Track, Clip
-from repositories.interfaces import ClipRepo
-from audio_engine import test_recording, AudioPlaybackEngine
-from services import get_track_folder, get_clip_file
+from repositories import ClipRepo
 
 
 class Clips(ClipRepo):
 
-    def create_recording(self, project: Project, track: Track, session: Session) -> None:
+    def create_clip(self,
+                    project: Project,
+                    track: Track,
+                    clip_created_at: datetime,
+                    session: Session) -> None:
+        print("Creating clip")
         clip = Clip()
-        track_folder = get_track_folder(project.name, track.name)
         clip.track_id = track.id
-        clip.created_at = datetime.now()
+        clip.created_at = clip_created_at
         session.add(clip)
-        test_recording(track_folder, clip.created_at, duration=12, samplerate=44100)
         track.updated_at = clip.created_at
         project.updated_at = clip.created_at
-        session.commit()
+        try:
+            session.commit()
+        except Exception as e:
+            print(f"Commit failed: {e}")
 
     def get_clips_from_track(self, track_id: int, session: Session) -> list[Clip]:
         return session.query(Clip).filter(Clip.track_id == track_id).all()

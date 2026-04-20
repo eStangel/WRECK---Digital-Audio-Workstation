@@ -4,31 +4,43 @@ from typing_extensions import Annotated
 
 from api.routes.project_router import require_project
 from api.routes.track_router import require_track
-from api.dependencies import get_project_repo, get_track_repo, get_clip_repo, get_playback_controller
+from api.dependencies import (
+    get_project_repo,
+    get_track_repo,
+    get_clip_repo,
+    get_playback_controller,
+    get_recording_controller
+)
 from repositories import ProjectRepo, TrackRepo, ClipRepo
 from db import models, get_session
 from services import delete_recording
-from audio_engine import PlaybackController
+from audio_engine import PlaybackController, RecordingController
 
 SessionDep = Annotated[Session, Depends(get_session)]
 ProjectRepoDep = Annotated[ProjectRepo, Depends(get_project_repo)]
 TrackRepoDep = Annotated[TrackRepo, Depends(get_track_repo)]
 ClipRepoDep = Annotated[ClipRepo, Depends(get_clip_repo)]
 PlaybackControllerDep = Annotated[PlaybackController, Depends(get_playback_controller)]
+RecordingControllerDep = Annotated[RecordingController, Depends(get_recording_controller)]
 router = APIRouter()
 
 
-@router.post("/projects/id/{project_id}/tracks/id/{track_id}/clips", tags=["Clips"])
-def create_new_clip(
+@router.post("/projects/id/{project_id}/tracks/id/{track_id}/record_new_clip", tags=["Clips"])
+def record_new_clip(
         project_id: int, track_id: int, session: SessionDep,
-        projects: ProjectRepoDep, tracks: TrackRepoDep, clips: ClipRepoDep):
+        projects: ProjectRepoDep, tracks: TrackRepoDep, recording: RecordingControllerDep):
 
     project, track = get_project_and_track(project_id, track_id, session, projects, tracks)
 
     if track.project_id == project.id:
-        clips.create_recording(project, track, session)
+        recording.start_recording(project, track)
     else:
         raise HTTPException(status_code=404, detail="Project/Track combination is invalid")
+
+
+@router.post("/record_new_clip/stop", tags=["Clips"])
+def stop_recording(session: SessionDep, recording: RecordingControllerDep):
+    recording.stop_recording(session)
 
 
 @router.post("/projects/id/{project_id}/tracks/id/{track_id}/clips/id/{clip_id}", tags=["Clips"])

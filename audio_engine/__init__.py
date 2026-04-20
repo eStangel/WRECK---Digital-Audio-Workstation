@@ -1,8 +1,9 @@
-from .recording_engine import test_recording
+from .recording_engine import RecordingEngine, RecordingController
 from .playback_engine import AudioPlaybackEngine, PlaybackController
 
 __all__ = [
-    "test_recording",
+    "RecordingEngine",
+    "RecordingController",
     "AudioPlaybackEngine",
     "PlaybackController",
 ]
