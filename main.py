@@ -1,9 +1,18 @@
 import uvicorn
 from fastapi import Depends, FastAPI
+from contextlib import asynccontextmanager
 from api import project_router, track_router, clip_router
 from auth import security, get_current_user
+from db.session import create_tables
 
-app = FastAPI()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_tables()     # only creates tables, that don't exist (idempotency)
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 
 app.include_router(security.router)
 app.include_router(project_router.router, dependencies=[Depends(get_current_user)])

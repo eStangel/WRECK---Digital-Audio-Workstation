@@ -17,7 +17,6 @@ jobs:
           cache: pip
 
       # sounddevice loads PortAudio when imported, and soundfile needs libsndfile.
-      # Without these, `import` of your app fails on the runner before any test runs.
       - name: Install system audio libraries
         run: sudo apt-get update && sudo apt-get install -y libportaudio2 libsndfile1
 
